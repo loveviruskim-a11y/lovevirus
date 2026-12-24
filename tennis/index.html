@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>더블폴트 회원님께, 크리스마스 선물</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="구리지사 김태하">
+  <meta property="og:url" content="https://loveviruskim-a11y.github.io/lovevirus/tennis/">
+  <meta property="og:title" content="더블폴트 회원님께, 크리스마스 선물">
+  <meta property="og:description" content="올 한 해 저와 함께 즐거운 테니스 게임해주셔서 진심으로 감사드립니다. 가족 모두 행복한 성탄절 보내세요. — 구리지사 김태하 드림">
+  <meta property="og:image" content="https://loveviruskim-a11y.github.io/lovevirus/og-cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    /*
+     * Three possible physical forms for this greeting:
+     * 1. A deep forest-green velvet gift box wrapped in crimson & gold satin ribbon, opened under gently falling snow.
+     * 2. A glowing fireplace hearth with warm wool stockings hung along a wooden mantel.
+     * 3. A midnight-blue winter sky postcard stamped with gold foil stars.
+     * Chosen: #1 — deep forest-green velvet gift ground (#0c241b) with warm ivory card reveal and crimson/gold satin gift box,
+     * matching the cozy tree & glowing gift boxes in cover.png and the tap-to-open Christmas gift experience.
+     */
+    :root {
+      --bg-deep: #091d16;
+      --bg-mid: #123327;
+      --bg-glow: #1b4a37;
+      --gold: #e6c675;
+      --gold-deep: #b8913a;
+      --gold-soft: rgba(230, 198, 117, 0.34);
+      --crimson: #9f1d28;
+      --crimson-light: #c82b37;
+      --crimson-dark: #6f1119;
+      --ivory: #fdf8ee;
+      --ivory-border: #e7d8b5;
+      --ink: #1e2a24;
+      --ink-soft: #4c5a53;
+      --text-light: #f6efe0;
+      --text-muted: rgba(246, 239, 224, 0.78);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      background: radial-gradient(circle at 50% 18%, var(--bg-glow) 0%, var(--bg-mid) 44%, var(--bg-deep) 100%);
+      color: var(--text-light);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+      padding: calc(env(safe-area-inset-top, 16px) + 18px) 18px calc(env(safe-area-inset-bottom, 16px) + 28px);
+    }
+
+    /* Snow layer */
+    .snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -12px;
+      border-radius: 50%;
+      background: rgba(255, 250, 238, 0.85);
+      box-shadow: 0 0 6px rgba(255, 244, 214, 0.55);
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translate3d(0, -10px, 0);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.9;
+      }
+      88% {
+        opacity: 0.85;
+      }
+      100% {
+        transform: translate3d(var(--drift, 18px), 108vh, 0);
+        opacity: 0;
+      }
+    }
+
+    /* Confetti / golden sparkle burst */
+    .burst-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 20;
+    }
+
+    .spark {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      opacity: 0;
+      animation: pop 1.15s cubic-bezier(0.16, 0.84, 0.44, 1) forwards;
+    }
+
+    .spark.diamond {
+      border-radius: 2px;
+      transform: rotate(45deg);
+    }
+
+    @keyframes pop {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.4);
+      }
+      75% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) rotate(var(--rot)) scale(1.1);
+      }
+    }
+
+    /* Main stage */
+    .stage {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* View transitions */
+    .view {
+      width: 100%;
+      transition: opacity 0.55s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .view.hidden {
+      display: none;
+      opacity: 0;
+      transform: translateY(18px) scale(0.98);
+    }
+
+    /* Cover view (before opening gift) */
+    .cover-shell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 20px 18px 22px;
+      border-radius: 26px;
+      background: linear-gradient(180deg, rgba(19, 51, 39, 0.74) 0%, rgba(9, 28, 21, 0.88) 100%);
+      border: 1px solid var(--gold-soft);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 244, 214, 0.14);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .year-mark {
+      font-family: "Bodoni Moda", "Hahmlet", serif;
+      font-size: 13px;
+      letter-spacing: 0.24em;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    .photo-frame {
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(230, 198, 117, 0.42);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36);
+      background: #0c1f18;
+    }
+
+    .photo-frame img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+    }
+
+    .cover-title {
+      margin: 20px 0 8px;
+      font-family: "Hahmlet", "Pretendard", serif;
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.32;
+      color: var(--text-light);
+      letter-spacing: -0.02em;
+    }
+
+    .cover-sub {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--text-muted);
+      word-break: keep-all;
+    }
+
+    /* Interactive 3D-like Gift Box */
+    .gift-trigger {
+      margin: 26px 0 10px;
+      padding: 12px 24px 10px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      outline: none;
+      color: inherit;
+    }
+
+    .gift-trigger:active .gift-box {
+      transform: scale(0.95);
+    }
+
+    .gift-box {
+      position: relative;
+      width: 124px;
+      height: 112px;
+      animation: gentleFloat 2.8s ease-in-out infinite;
+      transition: transform 0.2s ease;
+    }
+
+    .gift-box.opening {
+      animation: shakeOpen 0.52s ease forwards;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% {
+        transform: translateY(0) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-6px) rotate(-1.2deg);
+      }
+    }
+
+    @keyframes shakeOpen {
+      0% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.04) rotate(-4deg); }
+      50% { transform: scale(1.06) rotate(4deg); }
+      100% { transform: scale(1.08) rotate(0deg); }
+    }
+
+    .gift-shadow {
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      width: 110px;
+      height: 18px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(0, 0, 0, 0.55) 0%, transparent 72%);
+    }
+
+    .gift-base {
+      position: absolute;
+      bottom: 0;
+      left: 10px;
+      width: 104px;
+      height: 76px;
+      border-radius: 8px 8px 12px 12px;
+      background: linear-gradient(160deg, var(--crimson-light) 0%, var(--crimson) 55%, var(--crimson-dark) 100%);
+      box-shadow: inset 0 2px 6px rgba(255, 220, 210, 0.2), 0 8px 20px rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+    }
+
+    .gift-base::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 20px;
+      height: 100%;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, #caa347 0%, #f3d98b 45%, #b89036 100%);
+      box-shadow: 0 0 8px rgba(230, 198, 117, 0.35);
+    }
+
+    .gift-base::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 12px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.28), transparent);
+    }
+
+    .gift-lid {
+      position: absolute;
+      top: 16px;
+      left: 2px;
+      width: 120px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(160deg, #d73440 0%, var(--crimson) 60%, var(--crimson-dark) 100%);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.36), inset 0 2px 4px rgba(255, 232, 220, 0.26);
+      transform-origin: left bottom;
+      transition: transform 0.65s cubic-bezier(0.22, 1.35, 0.36, 1), opacity 0.45s ease;
+      z-index: 3;
+    }
+
+    .gift-lid::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 22px;
+      height: 100%;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, #caa347 0%, #f5de95 50%, #b89036 100%);
+    }
+
+    .gift-box.opening .gift-lid {
+      transform: translate(-10px, -38px) rotate(-32deg);
+      opacity: 0.2;
+    }
+
+    .gift-bow {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      width: 64px;
+      height: 26px;
+      transform: translateX(-50%);
+      z-index: 4;
+    }
+
+    .bow-loop {
+      position: absolute;
+      bottom: 0;
+      width: 30px;
+      height: 22px;
+      border: 6px solid #eccd7e;
+      border-radius: 50% 50% 10% 50%;
+      background: rgba(230, 198, 117, 0.14);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+    }
+
+    .bow-loop.left {
+      left: 2px;
+      transform: rotate(-18deg);
+    }
+
+    .bow-loop.right {
+      right: 2px;
+      border-radius: 50% 50% 50% 10%;
+      transform: rotate(18deg);
+    }
+
+    .bow-knot {
+      position: absolute;
+      bottom: -2px;
+      left: 50%;
+      width: 14px;
+      height: 14px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #f9e7ac 0%, #caa347 80%);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    .open-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 0 28px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f3da91 0%, #d4ae50 100%);
+      color: #1c241e;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
+    }
+
+    .gift-trigger:hover .open-btn {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+
+    .tap-hint {
+      font-size: 13px;
+      color: var(--gold);
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .cover-sender {
+      margin-top: 18px;
+      padding-top: 14px;
+      width: 100%;
+      border-top: 1px solid rgba(230, 198, 117, 0.24);
+      font-family: "Hahmlet", serif;
+      font-size: 15px;
+      color: var(--text-light);
+      letter-spacing: 0.02em;
+    }
+
+    /* Revealed Greeting Card */
+    .card-paper {
+      position: relative;
+      border-radius: 26px;
+      background: var(--ivory);
+      color: var(--ink);
+      overflow: hidden;
+      border: 1px solid var(--ivory-border);
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.48), 0 0 0 5px rgba(230, 198, 117, 0.16);
+      animation: cardReveal 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.02) forwards;
+    }
+
+    @keyframes cardReveal {
+      0% {
+        opacity: 0;
+        transform: translateY(28px) scale(0.94);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .card-banner {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .card-banner img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+    }
+
+    .card-banner::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 44%;
+      background: linear-gradient(180deg, transparent 0%, rgba(253, 248, 238, 0.95) 95%);
+    }
+
+    .card-body {
+      position: relative;
+      padding: 6px 26px 28px;
+      text-align: center;
+    }
+
+    .card-ribbon-line {
+      width: 48px;
+      height: 2px;
+      margin: 4px auto 18px;
+      background: linear-gradient(90deg, transparent, var(--gold-deep), transparent);
+    }
+
+    .card-heading {
+      margin: 0 0 18px;
+      font-family: "Hahmlet", serif;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.38;
+      color: var(--crimson-dark);
+      letter-spacing: -0.02em;
+      word-break: keep-all;
+    }
+
+    .card-message {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.82;
+      color: var(--ink);
+      word-break: keep-all;
+    }
+
+    .card-message p {
+      margin: 0 0 14px;
+    }
+
+    .card-message p:last-child {
+      margin-bottom: 0;
+    }
+
+    .card-english {
+      margin: 22px 0 0;
+      font-family: "Bodoni Moda", "Hahmlet", serif;
+      font-style: italic;
+      font-size: 18px;
+      color: var(--gold-deep);
+      letter-spacing: 0.01em;
+    }
+
+    .card-signature {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--ivory-border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .sig-date {
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+
+    .sig-name {
+      font-family: "Hahmlet", serif;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+    }
+
+    .close-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 18px;
+    }
+
+    .close-btn {
+      min-height: 44px;
+      padding: 0 22px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-soft);
+      background: rgba(14, 42, 32, 0.72);
+      color: var(--text-light);
+      font-family: "Pretendard", sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .close-btn:active {
+      transform: scale(0.96);
+    }
+
+    .close-btn:hover {
+      background: rgba(24, 66, 50, 0.85);
+    }
+
+    @media (min-width: 720px) {
+      .stage {
+        max-width: 500px;
+      }
+      .cover-shell {
+        padding: 26px 26px 28px;
+      }
+      .cover-title {
+        font-size: 28px;
+      }
+      .card-body {
+        padding: 8px 34px 34px;
+      }
+      .card-heading {
+        font-size: 26px;
+      }
+      .card-message {
+        font-size: 16.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+  <div class="burst-layer" id="burstLayer" aria-hidden="true"></div>
+
+  <main class="stage">
+    <!-- 선물 열기 전 화면 -->
+    <section class="view" id="coverView" aria-label="성탄 선물 안내">
+      <div class="cover-shell">
+        <div class="year-mark">CHRISTMAS 2026</div>
+        <div class="photo-frame">
+          <img src="../cover.png" alt="눈 내리는 밤 창가와 금빛 불빛이 반짝이는 크리스마스 트리 아래 선물 상자들">
+        </div>
+
+        <h1 class="cover-title">더블폴트 회원님께 전하는 작은 선물</h1>
+        <p class="cover-sub">올 한 해 저와 함께 즐거운 테니스 게임해주셔서 진심으로 감사드립니다.<br>마음을 담은 성탄 카드를 준비했어요.</p>
+
+        <button type="button" class="gift-trigger" id="openGiftBtn" aria-label="선물상자를 눌러 감사카드 열어보기">
+          <div class="gift-box" id="giftBox" aria-hidden="true">
+            <div class="gift-shadow"></div>
+            <div class="gift-lid">
+              <div class="gift-bow">
+                <div class="bow-loop left"></div>
+                <div class="bow-loop right"></div>
+                <div class="bow-knot"></div>
+              </div>
+            </div>
+            <div class="gift-base"></div>
+          </div>
+          <span class="open-btn">선물 열어보기</span>
+          <span class="tap-hint">선물상자를 눌러 보세요</span>
+        </button>
+
+        <div class="cover-sender">구리지사 김태하 드림</div>
+      </div>
+    </section>
+
+    <!-- 선물 연 뒤 감사카드 화면 -->
+    <section class="view hidden" id="cardView" aria-label="성탄 감사카드 내용">
+      <article class="card-paper">
+        <div class="card-banner">
+          <img src="../cover.png" alt="따뜻한 크리스마스 트리와 선물 상자">
+        </div>
+
+        <div class="card-body">
+          <div class="card-ribbon-line" aria-hidden="true"></div>
+          <h2 class="card-heading">올 한 해도<br>진심으로 감사했습니다</h2>
+
+          <div class="card-message">
+            <p>올 한 해 저와 함께 즐거운 테니스 게임해주셔서<br>진심으로 감사드립니다.</p>
+            <p>함께해 주신 소중한 인연 덕분에<br>더욱 따뜻하고 뜻깊은 한 해를 보냈습니다.</p>
+            <p>다가오는 성탄절, 가족 모두와<br>행복하고 포근한 시간 보내시고<br>새해에도 건강과 웃음이 가득하시길 바랍니다.</p>
+          </div>
+
+          <p class="card-english">Merry Christmas &amp; Happy New Year!</p>
+
+          <div class="card-signature">
+            <span class="sig-date">2026년 12월</span>
+            <span class="sig-name">구리지사 김태하 드림</span>
+          </div>
+        </div>
+      </article>
+
+      <div class="close-wrap">
+        <button type="button" class="close-btn" id="closeGiftBtn">선물 다시 닫기</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      // Snowflakes
+      const snowLayer = document.getElementById("snowLayer");
+      const flakeCount = 34;
+      for (let i = 0; i < flakeCount; i++) {
+        const flake = document.createElement("span");
+        flake.className = "snowflake";
+        const size = 2.5 + Math.random() * 4.5;
+        flake.style.width = size + "px";
+        flake.style.height = size + "px";
+        flake.style.left = Math.random() * 100 + "%";
+        flake.style.opacity = (0.35 + Math.random() * 0.55).toFixed(2);
+        flake.style.setProperty("--drift", (Math.random() * 64 - 32).toFixed(0) + "px");
+        flake.style.animationDuration = (7 + Math.random() * 9).toFixed(1) + "s";
+        flake.style.animationDelay = (-Math.random() * 14).toFixed(1) + "s";
+        snowLayer.appendChild(flake);
+      }
+
+      const openGiftBtn = document.getElementById("openGiftBtn");
+      const closeGiftBtn = document.getElementById("closeGiftBtn");
+      const giftBox = document.getElementById("giftBox");
+      const coverView = document.getElementById("coverView");
+      const cardView = document.getElementById("cardView");
+      const burstLayer = document.getElementById("burstLayer");
+
+      let isOpening = false;
+
+      function launchSparkles() {
+        burstLayer.innerHTML = "";
+        const colors = ["#f5dc93", "#e6c675", "#ffffff", "#d9434e", "#b92531"];
+        const count = 42;
+        for (let i = 0; i < count; i++) {
+          const spark = document.createElement("span");
+          spark.className = i % 3 === 0 ? "spark diamond" : "spark";
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+          const dist = 110 + Math.random() * 210;
+          const tx = Math.cos(angle) * dist;
+          const ty = Math.sin(angle) * dist - 40;
+          const size = 5 + Math.random() * 7;
+          spark.style.width = size + "px";
+          spark.style.height = size + "px";
+          spark.style.background = colors[i % colors.length];
+          spark.style.setProperty("--tx", tx.toFixed(1) + "px");
+          spark.style.setProperty("--ty", ty.toFixed(1) + "px");
+          spark.style.setProperty("--rot", (Math.random() * 360).toFixed(0) + "deg");
+          spark.style.animationDelay = (Math.random() * 0.1).toFixed(2) + "s";
+          burstLayer.appendChild(spark);
+        }
+        setTimeout(() => {
+          burstLayer.innerHTML = "";
+        }, 1400);
+      }
+
+      openGiftBtn.addEventListener("click", function () {
+        if (isOpening) return;
+        isOpening = true;
+        giftBox.classList.add("opening");
+        launchSparkles();
+
+        setTimeout(() => {
+          coverView.classList.add("hidden");
+          cardView.classList.remove("hidden");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          isOpening = false;
+        }, 520);
+      });
+
+      closeGiftBtn.addEventListener("click", function () {
+        giftBox.classList.remove("opening");
+        cardView.classList.add("hidden");
+        coverView.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    })();
+  </script>
+</body>
+</html>
